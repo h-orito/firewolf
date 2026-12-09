@@ -50,7 +50,7 @@ sh manage.sh regenerate
 - **認証**: Firebase Admin SDKによるJWT検証
 - **データアクセス**: DBFluteによるタイプセーフなDB操作
 - **キャッシュ**: Caffeineによるインメモリキャッシュ
-- **外部連携**: Twitter API、Slack API、Discord Webhook
+- **外部連携**: Twitter API、Discord Webhook
 
 ### DBFluteの使用方法
 
