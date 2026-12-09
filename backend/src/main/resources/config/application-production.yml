@@ -56,7 +56,6 @@ logging:
     org.seasar.dbflute: ERROR
   file.name: /app/logs/firewolf.log
 
-slack.token: ${SLACK_TOKEN}
 twitter:
   oauth:
     consumer-key: ${TWITTER_CONSUMER_KEY}

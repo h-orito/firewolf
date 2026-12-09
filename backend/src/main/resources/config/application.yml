@@ -40,7 +40,6 @@ logging:
     root: INFO
     org.seasar.dbflute: ERROR
   file.name: /var/log/firewolf.log
-slack.token:
 twitter:
   oauth:
     consumer-key: ""
