@@ -1,5 +1,6 @@
 package com.ort.firewolf.fw.exception
 
+import org.slf4j.LoggerFactory
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
@@ -12,6 +13,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 @RestControllerAdvice
 class ControllerExceptionHandler : ResponseEntityExceptionHandler() {
+    private val log = LoggerFactory.getLogger(ControllerExceptionHandler::class.java)
+
     override fun handleExceptionInternal(
         ex: Exception,
         body: Any?,
@@ -61,11 +64,23 @@ class ControllerExceptionHandler : ResponseEntityExceptionHandler() {
         return handleExceptionInternal(ex, body, headers, statusCode, request!!)
     }
 
+    @ExceptionHandler(FirewolfUnauthorizedException::class)
+    fun handle401(
+        ex: FirewolfUnauthorizedException,
+        request: WebRequest?,
+    ): ResponseEntity<Any>? {
+        val headers = HttpHeaders()
+        val body = FirewolfErrorResponse(401, ex.message)
+        val statusCode = HttpStatus.UNAUTHORIZED
+        return handleExceptionInternal(ex, body, headers, statusCode, request!!)
+    }
+
     @ExceptionHandler(Exception::class)
     fun handle500(
         ex: Exception,
         request: WebRequest?,
     ): ResponseEntity<Any>? {
+        log.error("Unhandled exception: {}", request?.getDescription(false), ex)
         val headers = HttpHeaders()
         val body = null
         val statusCode = HttpStatus.INTERNAL_SERVER_ERROR
