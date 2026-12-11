@@ -32,6 +32,30 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Maven Central（plugins.gradle.org からのリダイレクト先を含む）はランナーの IP によって
+      # 429 を返すことがあるため、Google のミラーを優先して使う
+      - name: Use Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/maven-central-mirror.gradle <<'GRADLE'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2'
+          beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              maven { url mirror }
+              gradlePluginPortal()
+            }
+          }
+          allprojects {
+            repositories {
+              all { repo ->
+                if (repo instanceof MavenArtifactRepository && repo.url.toString().startsWith('https://repo.maven.apache.org/')) {
+                  repo.url = mirror
+                }
+              }
+            }
+          }
+          GRADLE
+
       - name: Test and ktlint
         run: ./gradlew test ktlintCheck
 
