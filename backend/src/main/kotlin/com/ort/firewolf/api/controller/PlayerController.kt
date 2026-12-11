@@ -12,6 +12,7 @@ import com.ort.firewolf.domain.model.charachip.Charas
 import com.ort.firewolf.domain.model.player.Player
 import com.ort.firewolf.domain.model.player.Players
 import com.ort.firewolf.domain.model.village.Villages
+import com.ort.firewolf.fw.exception.FirewolfUnauthorizedException
 import com.ort.firewolf.fw.security.FirewolfUser
 import org.slf4j.LoggerFactory
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -34,8 +35,9 @@ class PlayerController(
     //                                                                           =========
     @GetMapping("/my-player")
     fun myPlayer(
-        @AuthenticationPrincipal user: FirewolfUser,
+        @AuthenticationPrincipal user: FirewolfUser?,
     ): MyselfPlayerView {
+        user ?: throw FirewolfUnauthorizedException("ログインしていません")
         val player: Player = playerService.findPlayer(user)
         val participantVillages: Villages =
             villageService.findVillages(
